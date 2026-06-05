@@ -1,0 +1,1190 @@
+HTML
+<!DOCTYPE html><html lang="ja"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Horizon 小6 Unit1 & Unit2 クイズゲーム</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f0f7f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        #game-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            width: 520px;
+            text-align: center;
+            position: relative;
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        #info-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        #timer { color: #e74c3c; }
+        #score { color: #2ecc71; }
+        #question-box {
+            background-color: #f8f9fa;
+            border: 2px dashed #3498db;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            min-height: 90px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        #japanese-hint {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        #english-text {
+            font-size: 22px;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            font-size: 18px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            font-weight: bold;
+        }
+        .choice-btn:hover {
+            background-color: #2980b9;
+        }
+        .choice-btn:active {
+            transform: scale(0.98);
+        }
+        #result-screen {
+            display: none;
+        }
+        #start-btn, #restart-btn {
+            background-color: #2ecc71;
+            color: white;
+            padding: 15px 30px;
+            font-size: 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        #start-btn:hover, #restart-btn:hover {
+            background-color: #27ae60;
+        }
+
+        /* ==================== 先生キャラクターのCSSグラフィック ==================== */
+        #stage {
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(#e0f2fe, #f0fdf4);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 4px solid #cbd5e1;
+        }
+        .teacher {
+            width: 70px;
+            height: 110px;
+            position: absolute;
+            bottom: 10px;
+            left: calc(50% - 35px);
+            transition: all 0.2s;
+        }
+        /* 髪の毛（ショートボブ・特徴的な前髪のシルエット） */
+        .hair {
+            position: absolute;
+            top: 2px; left: 10px; width: 50px; height: 48px;
+            background-color: #2d2522;
+            border-radius: 25px 25px 15px 15px;
+            z-index: 1;
+        }
+        .hair-bangs {
+            position: absolute;
+            top: 38px; left: 13px; width: 44px; height: 12px;
+            background-color: #2d2522;
+            border-radius: 0 0 5px 5px;
+            clip-path: polygon(0 0, 20% 80%, 40% 20%, 60% 90%, 80% 30%, 100% 0);
+            z-index: 3;
+        }
+        /* 顔 */
+        .face {
+            position: absolute;
+            top: 15px; left: 14px; width: 42px; height: 38px;
+            background-color: #fce3d4;
+            border-radius: 50% 50% 45% 45%;
+            z-index: 2;
+        }
+        /* 目・口（初期状態：おだやかな笑顔） */
+        .eye {
+            position: absolute;
+            top: 16px; width: 6px; height: 6px;
+            background-color: #333;
+            border-radius: 50%;
+        }
+        .eye.left { left: 8px; }
+        .eye.right { right: 8px; }
+        .mouth {
+            position: absolute;
+            bottom: 6px; left: 16px; width: 10px; height: 6px;
+            border-bottom: 3px solid #333;
+            border-radius: 0 0 5px 5px;
+            transition: all 0.1s;
+        }
+        /* 涙（普段は非表示） */
+        .tears {
+            display: none;
+            position: absolute;
+            top: 20px; width: 4px; height: 15px;
+            background-color: #38bdf8;
+            border-radius: 2px;
+            animation: cryDrop 0.5s infinite linear;
+        }
+        .tears.left { left: 9px; }
+        .tears.right { right: 9px; }
+        /* 体（青い清潔感のあるブラウス） */
+        .body-shirt {
+            position: absolute;
+            top: 50px; left: 15px; width: 40px; height: 35px;
+            background-color: #46719b;
+            border-radius: 10px 10px 5px 5px;
+            z-index: 2;
+        }
+        /* 襟元 */
+        .collar {
+            position: absolute;
+            top: 50px; left: 31px; width: 8px; height: 8px;
+            background-color: #fce3d4;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            z-index: 3;
+        }
+        /* 腕 */
+        .arm {
+            position: absolute;
+            top: 53px; width: 8px; height: 22px;
+            background-color: #46719b;
+            border-radius: 4px;
+            transform-origin: top center;
+            z-index: 1;
+        }
+        .arm.left { left: 9px; }
+        .arm.right { right: 9px; }
+        /* ズボン（落ち着いた黒・紺系） */
+        .pants {
+            position: absolute;
+            top: 82px; left: 18px; width: 34px; height: 20px;
+            background-color: #2c3e50;
+            border-radius: 2px 2px 0 0;
+            z-index: 1;
+        }
+        /* 足 */
+        .leg {
+            position: absolute;
+            top: 98px; width: 10px; height: 14px;
+            background-color: #2c3e50;
+            border-radius: 0 0 2px 2px;
+        }
+        .leg.left { left: 20px; }
+        .leg.right { right: 40px; }
+        /* 靴 */
+        .leg::after {
+            content: '';
+            position: absolute;
+            bottom: -2px; left: -1px; width: 12px; height: 5px;
+            background-color: #111;
+            border-radius: 3px 3px 0 0;
+        }
+
+        /* ==================== 各種アニメーション設定 ==================== */
+        /* 通常時：歩く（足踏み） */
+        .state-walk .leg.left { animation: walkCycle 0.5s infinite alternate; }
+        .state-walk .leg.right { animation: walkCycle 0.5s infinite alternate-reverse; }
+        .state-walk { animation: bobby 0.5s infinite alternate; }
+
+        /* 正解：大喜びジャンプ・バンザイ */
+        .state-correct { animation: jumpJoy 0.4s infinite ease-out; }
+        .state-correct .arm.left { transform: rotate(140deg); left: 7px; z-index: 3; }
+        .state-correct .arm.right { transform: rotate(-140deg); right: 7px; z-index: 3; }
+        .state-correct .mouth {
+            width: 14px; height: 10px; left: 14px;
+            background-color: #e74c3c; border: none; border-radius: 0 0 10px 10px;
+        }
+        .state-correct .eye {
+            height: 3px; border-radius: 3px 3px 0 0; background: transparent;
+            border-top: 3px solid #333;
+        }
+
+        /* 不正解：ガクガク落胆・涙ボロロ */
+        .state-wrong { animation: shock 0.1s infinite; }
+        .state-wrong .tears { display: block; }
+        .state-wrong .mouth {
+            width: 12px; height: 6px; left: 15px;
+            border-bottom: none; border-top: 3px solid #333; border-radius: 5px 5px 0 0;
+        }
+        .state-wrong .eye {
+            height: 3px; background: transparent;
+            border-bottom: 3px solid #333; border-radius: 0 0 3px 3px;
+        }
+
+        @keyframes walkCycle {
+            0% { height: 14px; transform: translateY(0); }
+            100% { height: 9px; transform: translateY(-2px); }
+        }
+        @keyframes bobby {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-3px); }
+        }
+        @keyframes jumpJoy {
+            0%, 100% { transform: translateY(0) scaleY(1); }
+            50% { transform: translateY(-25px) scaleY(1.05); }
+        }
+        @keyframes shock {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(1px, 2px); }
+        }
+        @keyframes cryDrop {
+            0% { height: 0; opacity: 0; }
+            50% { height: 15px; opacity: 1; }
+            100% { height: 22px; opacity: 0; transform: translateY(10px); }
+        }
+    </style></head><body><div id="game-container">
+    <!-- スタート画面 -->
+    <div id="start-screen">
+        <h1>New Horizon (小6) <br>Unit 1 & Unit 2 クイズゲーム</h1>
+        <p>空欄 [ _ ] に入る正しい英語をえらぼう！</p>
+        <button id="start-btn" onclick="startGame()">ゲームスタート！</button>
+    </div>
+
+    <!-- プレイ画面 -->
+    <div id="play-screen" style="display: none;">
+        <div id="info-bar">
+            <div id="timer">タイム: 30</div>
+            <div id="score">スコア: 0</div>
+        </div>
+
+        <!-- 先生のアニメーションステージ -->
+        <div id="stage">
+            <div id="teacher-character" class="teacher state-walk">
+                <div class="hair"></div>
+                <div class="hair-bangs"></div>
+                <div class="face">
+                    <div class="eye left"></div>
+                    <div class="eye right"></div>
+                    <div class="tears left"></div>
+                    <div class="tears right"></div>
+                    <div class="mouth"></div>
+                </div>
+                <div class="collar"></div>
+                <div class="body-shirt"></div>
+                <div class="arm left"></div>
+                <div class="arm right"></div>
+                <div class="pants"></div>
+                <div class="leg left"></div>
+                <div class="leg right"></div>
+            </div>
+        </div>
+
+        <div id="question-box">
+            <div id="japanese-hint">日本語のヒント</div>
+            <div id="english-text">English [ _ ] text.</div>
+        </div>
+        <div id="choices">
+            <!-- JavaScriptで自動生成 -->
+        </div>
+    </div>
+
+    <!-- リザルト画面（ゲームオーバー） -->
+    <div id="result-screen">
+        <h1>タイムアップ！</h1>
+        <h2>あなたのスコア</h2>
+        <div id="final-score" style="font-size: 48px; color: #2ecc71; font-weight: bold; margin: 20px 0;">0 点</div>
+        <button id="restart-btn" onclick="startGame()">もういちど遊ぶ</button>
+    </div></div><script>
+    const quizData = [
+        // === Unit 1: 自己紹介・誕生日・得意・好き ===
+        { jp: "私の誕生日は5月です。", en: "My birthday is in [ _ ].", choices: ["May", "March", "Monday", "Morning"], answer: "May" },
+        { jp: "私はサッカーが得意です。", en: "I'm good [ _ ] soccer.", choices: ["at", "in", "on", "to"], answer: "at" },
+        { jp: "私は日本の文化が好きです。", en: "I [ _ ] Japanese culture.", choices: ["like", "am", "good", "want"], answer: "like" },
+        { jp: "私はうどんが好きです。", en: "I like [ _ ].", choices: ["udon", "join", "guitar", "at"], answer: "udon" },
+        
+        // === Unit 2: My Weekend (頻度・日常の行動・時間) ===
+        { jp: "私はいつも午前6時に起きます。", en: "I [ _ ] get up at 6:00 a.m.", choices: ["always", "sometimes", "never", "usually"], answer: "always" },
+        { jp: "私はたいてい午後10時に寝ます。", en: "I usually go to [ _ ] at 10:00 p.m.", choices: ["bed", "room", "school", "park"], answer: "bed" },
+        { jp: "私はときどき部屋を掃除します。", en: "I [ _ ] clean my room.", choices: ["sometimes", "always", "never", "usually"], answer: "sometimes" },
+        { jp: "私は日曜日、絶対に勉強しません（一度も〜ない）。", en: "I [ _ ] study on Sundays.", choices: ["never", "always", "usually", "sometimes"], answer: "never" },
+        { jp: "私はふだん（たいてい）YouTubeを見ます。", en: "I [ _ ] watch YouTube.", choices: ["usually", "never", "at", "good"], answer: "usually" },
+        { jp: "私は週末、音楽を聴きます。", en: "I listen to [ _ ] on weekends.", choices: ["music", "TV", "games", "books"], answer: "music" },
+        { jp: "あなたはふだん、何時に起きますか？", en: "What [ _ ] do you usually get up?", choices: ["time", "day", "at", "frequently"], answer: "time" },
+        { jp: "私は午前7時「に」朝食を食べます。", en: "I eat breakfast [ _ ] 7:00 a.m.", choices: ["at", "in", "on", "for"], answer: "at" }
+    ];
+
+    let currentQuestions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timeLeft = 30;
+    let timerInterval;
+    let actionTimeout; // 演出のタイマー管理用
+
+    const startScreen = document.getElementById('start-screen');
+    const playScreen = document.getElementById('play-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const timerDisplay = document.getElementById('timer');
+    const scoreDisplay = document.getElementById('score');
+    const jpHintDisplay = document.getElementById('japanese-hint');
+    const enTextDisplay = document.getElementById('english-text');
+    const choicesContainer = document.getElementById('choices');
+    const finalScoreDisplay = document.getElementById('final-score');
+    const teacherCharacter = document.getElementById('teacher-character');
+
+    function startGame() {
+        startScreen.style.display = 'none';
+        resultScreen.style.display = 'none';
+        playScreen.style.display = 'block';
+        
+        score = 0;
+        timeLeft = 30;
+        currentQuestionIndex = 0;
+        scoreDisplay.textContent = "スコア: " + score;
+        timerDisplay.textContent = "タイム: " + timeLeft;
+
+        // キャラクターを最初の「歩く」状態にリセット
+        changeCharacterState('state-walk');
+
+        currentQuestions = [...quizData].sort(() => Math.random() - 0.5);
+
+        clearInterval(timerInterval);
+        timerInterval = setInterval(updateTimer, 1000);
+
+        showQuestion();
+    }
+
+    function updateTimer() {
+        timeLeft--;
+        timerDisplay.textContent = "タイム: " + timeLeft;
+        if (timeLeft <= 0) {
+            endGame();
+        }
+    }
+
+    function showQuestion() {
+        if (currentQuestionIndex >= currentQuestions.length) {
+            currentQuestions = [...quizData].sort(() => Math.random() - 0.5);
+            currentQuestionIndex = 0;
+        }
+
+        const currentQ = currentQuestions[currentQuestionIndex];
+        jpHintDisplay.textContent = currentQ.jp;
+        enTextDisplay.textContent = currentQ.en;
+
+        choicesContainer.innerHTML = '';
+        const shuffledChoices = [...currentQ.choices].sort(() => Math.random() - 0.5);
+        
+        shuffledChoices.forEach(choice => {
+            const button = document.createElement('button');
+            button.className = 'choice-btn';
+            button.textContent = choice;
+            button.onclick = () => checkAnswer(choice, currentQ.answer);
+            choicesContainer.appendChild(button);
+        });
+    }
+
+    function checkAnswer(selected, correct) {
+        // 前の正誤演出が残っていればクリアする
+        clearTimeout(actionTimeout);
+
+        if (selected === correct) {
+            score += 10;
+            scoreDisplay.textContent = "スコア: " + score;
+            changeCharacterState('state-correct'); // 喜ぶ！
+        } else {
+            timeLeft = Math.max(0, timeLeft - 2);
+            timerDisplay.textContent = "タイム: " + timeLeft;
+            changeCharacterState('state-wrong'); // 泣く！
+        }
+
+        // 1.5秒間リアクションを見せてから、通常の足踏み（歩く）に戻して次の問題へ
+        actionTimeout = setTimeout(() => {
+            changeCharacterState('state-walk');
+            currentQuestionIndex++;
+            showQuestion();
+        }, 1500);
+    }
+
+    // 先生のクラス（状態アニメーション）を切り替える関数
+    function changeCharacterState(stateClass) {
+        teacherCharacter.className = 'teacher ' + stateClass;
+    }
+
+    function endGame() {
+        clearInterval(timerInterval);
+        clearTimeout(actionTimeout);
+        playScreen.style.display = 'none';
+        resultScreen.style.display = 'block';
+        finalScoreDisplay.textContent = score + " 点";
+    }
+</script></body></html>
+<!DOCTYPE html><html lang="ja"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Horizon 小6 Unit1 & Unit2 クイズゲーム</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f0f7f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        #game-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            width: 520px;
+            text-align: center;
+            position: relative;
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        #info-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        #timer { color: #e74c3c; }
+        #score { color: #2ecc71; }
+        #question-box {
+            background-color: #f8f9fa;
+            border: 2px dashed #3498db;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            min-height: 90px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        #japanese-hint {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        #english-text {
+            font-size: 22px;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            font-size: 18px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            font-weight: bold;
+        }
+        .choice-btn:hover {
+            background-color: #2980b9;
+        }
+        .choice-btn:active {
+            transform: scale(0.98);
+        }
+        #result-screen {
+            display: none;
+        }
+        #start-btn, #restart-btn {
+            background-color: #2ecc71;
+            color: white;
+            padding: 15px 30px;
+            font-size: 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        #start-btn:hover, #restart-btn:hover {
+            background-color: #27ae60;
+        }
+
+        /* ==================== 先生キャラクターのCSSグラフィック ==================== */
+        #stage {
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(#e0f2fe, #f0fdf4);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 4px solid #cbd5e1;
+        }
+        .teacher {
+            width: 70px;
+            height: 110px;
+            position: absolute;
+            bottom: 10px;
+            left: calc(50% - 35px);
+            transition: transform 0.2s;
+        }
+        
+        /* ベースパーツ群 */
+        .hair {
+            position: absolute;
+            top: 2px; left: 10px; width: 50px; height: 48px;
+            background-color: #2d2522;
+            border-radius: 25px 25px 15px 15px;
+            z-index: 1;
+            transition: all 0.2s;
+        }
+        .hair-bangs {
+            position: absolute;
+            top: 38px; left: 13px; width: 44px; height: 12px;
+            background-color: #2d2522;
+            border-radius: 0 0 5px 5px;
+            clip-path: polygon(0 0, 20% 80%, 40% 20%, 60% 90%, 80% 30%, 100% 0);
+            z-index: 3;
+            transition: all 0.2s;
+        }
+        .face {
+            position: absolute;
+            top: 15px; left: 14px; width: 42px; height: 38px;
+            background-color: #fce3d4;
+            border-radius: 50% 50% 45% 45%;
+            z-index: 2;
+            transition: all 0.2s;
+        }
+        .eye {
+            position: absolute;
+            top: 16px; width: 6px; height: 6px;
+            background-color: #333;
+            border-radius: 50%;
+        }
+        .eye.left { left: 8px; }
+        .eye.right { right: 8px; }
+        
+        .mouth {
+            position: absolute;
+            bottom: 6px; left: 16px; width: 10px; height: 6px;
+            border-bottom: 3px solid #333;
+            border-radius: 0 0 5px 5px;
+        }
+        .tears {
+            display: none;
+            position: absolute;
+            top: 20px; width: 4px; height: 15px;
+            background-color: #38bdf8;
+            border-radius: 2px;
+            animation: cryDrop 0.5s infinite linear;
+        }
+        .tears.left { left: 9px; }
+        .tears.right { right: 9px; }
+
+        .body-shirt {
+            position: absolute;
+            top: 50px; left: 15px; width: 40px; height: 35px;
+            background-color: #46719b;
+            border-radius: 10px 10px 5px 5px;
+            z-index: 2;
+            transition: all 0.2s;
+        }
+        .collar {
+            position: absolute;
+            top: 50px; left: 31px; width: 8px; height: 8px;
+            background-color: #fce3d4;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            z-index: 3;
+            transition: all 0.2s;
+        }
+        .arm {
+            position: absolute;
+            top: 53px; width: 8px; height: 22px;
+            background-color: #46719b;
+            border-radius: 4px;
+            transform-origin: top center;
+            z-index: 1;
+        }
+        .arm.left { left: 9px; }
+        .arm.right { right: 9px; }
+
+        .pants {
+            position: absolute;
+            top: 82px; left: 18px; width: 34px; height: 20px;
+            background-color: #2c3e50;
+            border-radius: 2px 2px 0 0;
+            z-index: 1;
+            transition: all 0.2s;
+        }
+        .leg {
+            position: absolute;
+            top: 98px; width: 10px; height: 14px;
+            background-color: #2c3e50;
+            border-radius: 0 0 2px 2px;
+        }
+        .leg.left { left: 20px; }
+        .leg.right { right: 40px; }
+        .leg::after {
+            content: '';
+            position: absolute;
+            bottom: -2px; left: -1px; width: 12px; height: 5px;
+            background-color: #111;
+            border-radius: 3px 3px 0 0;
+        }
+
+        /* ==================== 【新】アニメーション状態の設定 ==================== */
+        
+        /* 1. 通常時：横向き（右向き）で一生懸命走る・歩く */
+        .state-walk {
+            animation: runBob 0.6s infinite alternate;
+        }
+        /* パーツを右向きに変形・配置変更 */
+        .state-walk .hair { width: 44px; left: 8px; border-radius: 25px 15px 5px 15px; }
+        .state-walk .hair-bangs { width: 32px; left: 22px; }
+        .state-walk .face { width: 36px; left: 22px; border-radius: 40% 50% 50% 40%; }
+        /* 目と口を右側に寄せる（左目は隠す） */
+        .state-walk .eye.left { display: none; }
+        .state-walk .eye.right { right: 6px; top: 15px; }
+        .state-walk .mouth { left: 22px; width: 6px; border-bottom: 3px solid #333; }
+        .state-walk .body-shirt { width: 34px; left: 15px; }
+        .state-walk .collar { left: 36px; }
+        .state-walk .pants { width: 30px; left: 15px; }
+        
+        /* 2本の足を前後に別々のタイミングで大きく振る（これで2本足が見えます） */
+        .state-walk .leg.left { 
+            left: 18px;
+            transform-origin: top center;
+            animation: legSwingLeft 0.6s infinite alternate ease-in-out; 
+        }
+        .state-walk .leg.right { 
+            left: 32px;
+            transform-origin: top center;
+            animation: legSwingRight 0.6s infinite alternate ease-in-out; 
+        }
+        /* 腕も前後に振る */
+        .state-walk .arm.left { animation: armSwingLeft 0.6s infinite alternate ease-in-out; }
+        .state-walk .arm.right { animation: armSwingRight 0.6s infinite alternate ease-in-out; }
+
+
+        /* 2. 正解時：正面を向いて大喜びジャンプ */
+        .state-correct { 
+            animation: jumpJoy 0.4s infinite ease-out; 
+        }
+        /* バンザイの手 */
+        .state-correct .arm.left { transform: rotate(140deg); left: 7px; z-index: 3; }
+        .state-correct .arm.right { transform: rotate(-140deg); right: 7px; z-index: 3; }
+        /* にっこり口とお目目 */
+        .state-correct .mouth {
+            width: 14px; height: 10px; left: 14px;
+            background-color: #e74c3c; border: none; border-radius: 0 0 10px 10px;
+        }
+        .state-correct .eye {
+            height: 3px; border-radius: 3px 3px 0 0; background: transparent;
+            border-top: 3px solid #333;
+        }
+
+
+        /* 3. 不正解時：正面を向いて号泣・ガクガク */
+        .state-wrong { 
+            animation: shock 0.1s infinite; 
+        }
+        .state-wrong .tears { display: block; }
+        /* 泣き顔の目と口 */
+        .state-wrong .mouth {
+            width: 12px; height: 6px; left: 15px;
+            border-bottom: none; border-top: 3px solid #333; border-radius: 5px 5px 0 0;
+        }
+        .state-wrong .eye {
+            height: 3px; background: transparent;
+            border-bottom: 3px solid #333; border-radius: 0 0 3px 3px;
+        }
+
+        /* ==================== アニメーションキーフレーム ==================== */
+        /* 横走りの体上下揺れ */
+        @keyframes runBob {
+            0% { transform: translateY(0) skewX(-5deg); }
+            100% { transform: translateY(-6px) skewX(-5deg); }
+        }
+        /* 横走りの足の前後スイング（交互に動く） */
+        @keyframes legSwingLeft {
+            0% { transform: rotate(35deg); }
+            100% { transform: rotate(-35deg); }
+        }
+        @keyframes legSwingRight {
+            0% { transform: rotate(-35deg); }
+            100% { transform: rotate(35deg); }
+        }
+        /* 腕の前後スイング */
+        @keyframes armSwingLeft {
+            0% { transform: rotate(-30deg); }
+            100% { transform: rotate(40deg); }
+        }
+        @keyframes armSwingRight {
+            0% { transform: rotate(40deg); }
+            100% { transform: rotate(-30deg); }
+        }
+
+        /* 正面のジャンプ（正解） */
+        @keyframes jumpJoy {
+            0%, 100% { transform: translateY(0) scaleY(1); }
+            50% { transform: translateY(-25px) scaleY(1.05); }
+        }
+        /* 正面の震え（不正解） */
+        @keyframes shock {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(1px, 2px); }
+        }
+        /* 涙のドロップ */
+        @keyframes cryDrop {
+            0% { height: 0; opacity: 0; }
+            50% { height: 15px; opacity: 1; }
+            100% { height: 22px; opacity: 0; transform: translateY(10px); }
+        }
+    </style></head><body><div id="game-container">
+    <div id="start-screen">
+        <h1>New Horizon (小6) <br>Unit 1 & Unit 2 クイズゲーム</h1>
+        <p>空欄 [ _ ] に入る正しい英語をえらぼう！</p>
+        <button id="start-btn" onclick="startGame()">ゲームスタート！</button>
+    </div>
+
+    <div id="play-screen" style="display: none;">
+        <div id="info-bar">
+            <div id="timer">タイム: 30</div>
+            <div id="score">スコア: 0</div>
+        </div>
+
+        <div id="stage">
+            <div id="teacher-character" class="teacher state-walk">
+                <div class="hair"></div>
+                <div class="hair-bangs"></div>
+                <div class="face">
+                    <div class="eye left"></div>
+                    <div class="eye right"></div>
+                    <div class="tears left"></div>
+                    <div class="tears right"></div>
+                    <div class="mouth"></div>
+                </div>
+                <div class="collar"></div>
+                <div class="body-shirt"></div>
+                <div class="arm left"></div>
+                <div class="arm right"></div>
+                <div class="pants"></div>
+                <div class="leg left"></div>
+                <div class="leg right"></div>
+            </div>
+        </div>
+
+        <div id="question-box">
+            <div id="japanese-hint">日本語のヒント</div>
+            <div id="english-text">English [ _ ] text.</div>
+        </div>
+        <div id="choices">
+            </div>
+    </div>
+
+    <div id="result-screen">
+        <h1>タイムアップ！</h1>
+        <h2>あなたのスコア</h2>
+        <div id="final-score" style="font-size: 48px; color: #2ecc71; font-weight: bold; margin: 20px 0;">0 点</div>
+        <button id="restart-btn" onclick="startGame()">もういちど遊ぶ</button>
+    </div></div><script>
+    const quizData = [
+        { jp: "私の誕生日は5月です。", en: "My birthday is in [ _ ].", choices: ["May", "March", "Monday", "Morning"], answer: "May" },
+        { jp: "私はサッカーが得意です。", en: "I'm good [ _ ] soccer.", choices: ["at", "in", "on", "to"], answer: "at" },
+        { jp: "私は日本の文化が好きです。", en: "I [ _ ] Japanese culture.", choices: ["like", "am", "good", "want"], answer: "like" },
+        { jp: "私はうどんが好きです。", en: "I like [ _ ].", choices: ["udon", "join", "guitar", "at"], answer: "udon" },
+        { jp: "私はいつも午前6時に起きます。", en: "I [ _ ] get up at 6:00 a.m.", choices: ["always", "sometimes", "never", "usually"], answer: "always" },
+        { jp: "私はたいてい午後10時に寝ます。", en: "I usually go to [ _ ] at 10:00 p.m.", choices: ["bed", "room", "school", "park"], answer: "bed" },
+        { jp: "私はときどき部屋を掃除します。", en: "I [ _ ] clean my room.", choices: ["sometimes", "always", "never", "usually"], answer: "sometimes" },
+        { jp: "私は日曜日、絶対に勉強しません（一度も〜ない）。", en: "I [ _ ] study on Sundays.", choices: ["never", "always", "usually", "sometimes"], answer: "never" },
+        { jp: "私はふだん（たいてい）YouTubeを見ます。", en: "I [ _ ] watch YouTube.", choices: ["usually", "never", "at", "good"], answer: "usually" },
+        { jp: "私は週末、音楽を聴きます。", en: "I listen to [ _ ] on weekends.", choices: ["music", "TV", "games", "books"], answer: "music" },
+        { jp: "あなたはふだん、何時に起きますか？", en: "What [ _ ] do you usually get up?", choices: ["time", "day", "at", "frequently"], answer: "time" },
+        { jp: "私は午前7時「に」朝食を食べます。", en: "I eat breakfast [ _ ] 7:00 a.m.", choices: ["at", "in", "on", "for"], answer: "at" }
+    ];
+
+    let currentQuestions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timeLeft = 30;
+    let timerInterval;
+    let actionTimeout;
+
+    const startScreen = document.getElementById('start-screen');
+    const playScreen = document.getElementById('play-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const timerDisplay = document.getElementById('timer');
+    const scoreDisplay = document.getElementById('score');
+    const jpHintDisplay = document.getElementById('japanese-hint');
+    const enTextDisplay = document.getElementById('english-text');
+    const choicesContainer = document.getElementById('choices');
+    const finalScoreDisplay = document.getElementById('final-score');
+    const teacherCharacter = document.getElementById('teacher-character');
+
+    function startGame() {
+        startScreen.style.display = 'none';
+        resultScreen.style.display = 'none';
+        playScreen.style.display = 'block';
+        
+        score = 0;
+        timeLeft = 30;
+        currentQuestionIndex = 0;
+        scoreDisplay.textContent = "スコア: " + score;
+        timerDisplay.textContent = "タイム: " + timeLeft;
+
+        changeCharacterState('state-walk');
+
+        currentQuestions = [...quizData].sort(() => Math.random() - 0.5);
+
+        clearInterval(timerInterval);
+        timerInterval = setInterval(updateTimer, 1000);
+
+        showQuestion();
+    }
+
+    function updateTimer() {
+        timeLeft--;
+        timerDisplay.textContent = "タイム: " + timeLeft;
+        if (timeLeft <= 0) {
+            endGame();
+        }
+    }
+
+    function showQuestion() {
+        if (currentQuestionIndex >= currentQuestions.length) {
+            currentQuestions = [...quizData].sort(() => Math.random() - 0.5);
+            currentQuestionIndex = 0;
+        }
+
+        const currentQ = currentQuestions[currentQuestionIndex];
+        jpHintDisplay.textContent = currentQ.jp;
+        enTextDisplay.textContent = currentQ.en;
+
+        choicesContainer.innerHTML = '';
+        const shuffledChoices = [...currentQ.choices].sort(() => Math.random() - 0.5);
+        
+        shuffledChoices.forEach(choice => {
+            const button = document.createElement('button');
+            button.className = 'choice-btn';
+            button.textContent = choice;
+            button.onclick = () => checkAnswer(choice, currentQ.answer);
+            choicesContainer.appendChild(button);
+        });
+    }
+
+    function checkAnswer(selected, correct) {
+        clearTimeout(actionTimeout);
+
+        if (selected === correct) {
+            score += 10;
+            scoreDisplay.textContent = "スコア: " + score;
+            changeCharacterState('state-correct'); // 正面を向いてジャンプ！
+        } else {
+            timeLeft = Math.max(0, timeLeft - 2);
+            timerDisplay.textContent = "タイム: " + timeLeft;
+            changeCharacterState('state-wrong'); // 正面を向いて泣く！
+        }
+
+        // 1.5秒間リアクションを見せたら、再び横を向いて走り出す
+        actionTimeout = setTimeout(() => {
+            changeCharacterState('state-walk');
+            currentQuestionIndex++;
+            showQuestion();
+        }, 1500);
+    }
+
+    function changeCharacterState(stateClass) {
+        teacherCharacter.className = 'teacher ' + stateClass;
+    }
+
+    function endGame() {
+        clearInterval(timerInterval);
+        clearTimeout(actionTimeout);
+        playScreen.style.display = 'none';
+        resultScreen.style.display = 'block';
+        finalScoreDisplay.textContent = score + " 点";
+    }
+</script></body></html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Horizon 小6 Unit1 & Unit2 クイズゲーム</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f0f7f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        #game-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            width: 520px;
+            text-align: center;
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        #info-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        #timer { color: #e74c3c; }
+        #score { color: #2ecc71; }
+        #question-box {
+            background-color: #f8f9fa;
+            border: 2px dashed #3498db;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            min-height: 90px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        #japanese-hint {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        #english-text {
+            font-size: 22px;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        .choice-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            font-size: 18px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            font-weight: bold;
+        }
+        .choice-btn:hover {
+            background-color: #2980b9;
+        }
+        .choice-btn:active {
+            transform: scale(0.98);
+        }
+        #result-screen {
+            display: none;
+        }
+        #start-btn, #restart-btn {
+            background-color: #2ecc71;
+            color: white;
+            padding: 15px 30px;
+            font-size: 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        #start-btn:hover, #restart-btn:hover {
+            background-color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <!-- スタート画面 -->
+    <div id="start-screen">
+        <h1>New Horizon (小6) <br>Unit 1 & Unit 2 クイズゲーム</h1>
+        <p>空欄 [ _ ] に入る正しい英語をえらぼう！</p>
+        <button id="start-btn" onclick="startGame()">ゲームスタート！</button>
+    </div>
+
+    <!-- プレイ画面 -->
+    <div id="play-screen" style="display: none;">
+        <div id="info-bar">
+            <div id="timer">タイム: 30</div>
+            <div id="score">スコア: 0</div>
+        </div>
+        <div id="question-box">
+            <div id="japanese-hint">日本語のヒント</div>
+            <div id="english-text">English [ _ ] text.</div>
+        </div>
+        <div id="choices">
+            <!-- JavaScriptで自動生成 -->
+        </div>
+    </div>
+
+    <!-- リザルト画面（ゲームオーバー） -->
+    <div id="result-screen">
+        <h1>タイムアップ！</h1>
+        <h2>あなたのスコア</h2>
+        <div id="final-score" style="font-size: 48px; color: #2ecc71; font-weight: bold; margin: 20px 0;">0 点</div>
+        <button id="restart-btn" onclick="startGame()">もういちど遊ぶ</button>
+    </div>
+</div>
+
+<script>
+    // クイズデータ（最新の教科書 Unit 1 & Unit 2 に対応）
+    const quizData = [
+        // === Unit 1: 自己紹介・誕生日・得意・好き ===
+        { jp: "私の誕生日は5月です。", en: "My birthday is in [ _ ].", choices: ["May", "March", "Monday", "Morning"], answer: "May" },
+        { jp: "私はサッカーが得意です。", en: "I'm good [ _ ] soccer.", choices: ["at", "in", "on", "to"], answer: "at" },
+        { jp: "私は日本の文化が好きです。", en: "I [ _ ] Japanese culture.", choices: ["like", "am", "good", "want"], answer: "like" },
+        { jp: "私はうどんが好きです。", en: "I like [ _ ].", choices: ["udon", "join", "guitar", "at"], answer: "udon" },
+        
+        // === Unit 2: My Weekend (頻度・日常の行動・時間) ===
+        { jp: "私はいつも午前6時に起きます。", en: "I [ _ ] get up at 6:00 a.m.", choices: ["always", "sometimes", "never", "usually"], answer: "always" },
+        { jp: "私はたいてい午後10時に寝ます。", en: "I usually go to [ _ ] at 10:00 p.m.", choices: ["bed", "room", "school", "park"], answer: "bed" },
+        { jp: "私はときどき部屋を掃除します。", en: "I [ _ ] clean my room.", choices: ["sometimes", "always", "never", "usually"], answer: "sometimes" },
+        { jp: "私は日曜日、絶対に勉強しません（一度も〜ない）。", en: "I [ _ ] study on Sundays.", choices: ["never", "always", "usually", "sometimes"], answer: "never" },
+        { jp: "私はふだん（たいてい）YouTubeを見ます。", en: "I [ _ ] watch YouTube.", choices: ["usually", "never", "at", "good"], answer: "usually" },
+        { jp: "私は週末、音楽を聴きます。", en: "I listen to [ _ ] on weekends.", choices: ["music", "TV", "games", "books"], answer: "music" },
+        { jp: "あなたはふだん、何時に起きますか？", en: "What [ _ ] do you usually get up?", choices: ["time", "day", "at", "frequently"], answer: "time" },
+        { jp: "私は午前7時「に」朝食を食べます。", en: "I eat breakfast [ _ ] 7:00 a.m.", choices: ["at", "in", "on", "for"], answer: "at" }
+    ];
+
+    let currentQuestions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timeLeft = 30;
+    let timerInterval;
+
+    const startScreen = document.getElementById('start-screen');
+    const playScreen = document.getElementById('play-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const timerDisplay = document.getElementById('timer');
+    const scoreDisplay = document.getElementById('score');
+    const jpHintDisplay = document.getElementById('japanese-hint');
+    const enTextDisplay = document.getElementById('english-text');
+    const choicesContainer = document.getElementById('choices');
+    const finalScoreDisplay = document.getElementById('final-score');
+
+    function startGame() {
+        startScreen.style.display = 'none';
+        resultScreen.style.display = 'none';
+        playScreen.style.display = 'block';
+        
+        score = 0;
+        timeLeft = 30;
+        currentQuestionIndex = 0;
+        scoreDisplay.textContent = "スコア: " + score;
+        timerDisplay.textContent = "タイム: " + timeLeft;
+
+        // 問題を毎回ランダムにシャッフル
+        currentQuestions = [...quizData].sort(() => Math.random() - 0.5);
+
+        clearInterval(timerInterval);
+        timerInterval = setInterval(updateTimer, 1000);
+
+        showQuestion();
+    }
+
+    function updateTimer() {
+        timeLeft--;
+        timerDisplay.textContent = "タイム: " + timeLeft;
+        if (timeLeft <= 0) {
+            endGame();
+        }
+    }
+
+    function showQuestion() {
+        // 全問終わったら再度シャッフルして無限ループ
+        if (currentQuestionIndex >= currentQuestions.length) {
+            currentQuestions = [...quizData].sort(() => Math.random() - 0.5);
+            currentQuestionIndex = 0;
+        }
+
+        const currentQ = currentQuestions[currentQuestionIndex];
+        jpHintDisplay.textContent = currentQ.jp;
+        enTextDisplay.textContent = currentQ.en;
+
+        choicesContainer.innerHTML = '';
+        
+        // 選択肢も毎回シャッフルしてボタンを生成
+        const shuffledChoices = [...currentQ.choices].sort(() => Math.random() - 0.5);
+        
+        shuffledChoices.forEach(choice => {
+            const button = document.createElement('button');
+            button.className = 'choice-btn';
+            button.textContent = choice;
+            button.onclick = () => checkAnswer(choice, currentQ.answer);
+            choicesContainer.appendChild(button);
+        });
+    }
+
+    function checkAnswer(selected, correct) {
+        if (selected === correct) {
+            score += 10;
+            scoreDisplay.textContent = "スコア: " + score;
+        } else {
+            // 間違えたらタイムを2秒マイナスするペナルティ
+            timeLeft = Math.max(0, timeLeft - 2);
+            timerDisplay.textContent = "タイム: " + timeLeft;
+        }
+        currentQuestionIndex++;
+        showQuestion();
+    }
+
+    function endGame() {
+        clearInterval(timerInterval);
+        playScreen.style.display = 'none';
+        resultScreen.style.display = 'block';
+        finalScoreDisplay.textContent = score + " 点";
+    }
+</script>
+
+</body>
+</html>
